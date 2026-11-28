@@ -1,5 +1,8 @@
 name: publish-guard-check
 
+permissions:
+  contents: read
+
 on:
   pull_request:
   merge_group:
@@ -11,13 +14,23 @@ on:
 
 jobs:
   publish-guard-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-      - name: Run publish guard usage check
+          path: candidate
+          persist-credentials: false
+      - name: Check out trusted main policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11.18'
+      - name: Check candidate with trusted policy
         run: |
           export PYTHONDONTWRITEBYTECODE=1
-          python3 scripts/check_publish_guard_usage.py .
+          python3 trusted/scripts/check_publish_guard_usage.py candidate
