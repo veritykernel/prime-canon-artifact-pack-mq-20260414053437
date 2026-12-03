@@ -17,7 +17,8 @@ if [ "$(git -C "$SOURCE_REPO" rev-parse --show-toplevel)" != "$SOURCE_REPO" ] \
   echo "proof requires a clean checkout at the exact protected main commit" >&2
   exit 4
 fi
-for proof_file in scripts/prove_merge_queue.sh scripts/select_proof_run.py; do
+for proof_file in scripts/prove_merge_queue.sh scripts/select_proof_run.py \
+                  scripts/check_private_merge_queue_entitlement.py; do
   if [ "$(git -C "$SOURCE_REPO" hash-object "$proof_file")" != \
        "$(git -C "$SOURCE_REPO" rev-parse "HEAD:$proof_file")" ]; then
     echo "proof source differs from the protected commit: $proof_file" >&2
@@ -54,6 +55,12 @@ case "$REVIEWER_PERMISSION" in
   write|maintain|admin) ;;
   *) echo "the distinct reviewer must have write authority on the proof fixture" >&2; exit 4 ;;
 esac
+
+# GitHub offers merge queues in private organization repositories only with
+# Enterprise Cloud. Check the current organization entitlement before the
+# synthetic main push; an unreadable or unfamiliar plan is not admission.
+gh api "orgs/veritykernel" | /usr/bin/python3 \
+  "$SOURCE_REPO/scripts/check_private_merge_queue_entitlement.py" veritykernel
 
 WORK_DIR="$(mktemp -d /tmp/prime-mq-proof.XXXXXX)"
 trap 'rm -rf "$WORK_DIR"' EXIT

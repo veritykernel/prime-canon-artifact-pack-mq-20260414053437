@@ -42,6 +42,7 @@ FROZEN_PATHS = (
     "scripts/freeze_render_plan_family_cycle2.py",
     "scripts/promote_nodes_and_current_state.py",
     "scripts/prove_merge_queue.sh",
+    "scripts/check_private_merge_queue_entitlement.py",
     "scripts/select_proof_run.py",
     "scripts/publish_guard.sh",
     "scripts/publish_guard_commit.sh",
